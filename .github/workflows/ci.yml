@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checout@v4
+
+      - name: Set up JDK 17 and Gradle cahce
+        uses: action/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Run unit tests
+        run: ./gradlew test --no-daemon
+
+      - name: Build Jar
+        run: ./gradlew bootJar --no-daemon
+      
+      - name: Upload Jar artifact
+        uses: action/upload-artifact@v4
+        with:
+          name: shoplite-jar
+          path: app/build/libs/shoplite.jar
